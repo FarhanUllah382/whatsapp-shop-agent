@@ -30,18 +30,19 @@ GitHub remote: `https://github.com/FarhanUllah382/whatsapp-shop-agent.git`
 
 ## 2. Current status (verified 2026-11-01)
 
-| Area | Status |
-|---|---|
-| V1 — talks + remembers | Done, live-verified 2026-09-05 |
-| V2 — keeps the books | Done, live-verified 2026-09-14 |
-| V3 — owner Q&A + WhatsApp alerts | Done, live-verified 2026-09-15 |
-| Real-business hardening (fulfilment, STOP/START, webhook HMAC, payment claims, refunds, PII, identity) | Built + locally verified |
-| HARD-01…HARD-07 (security/ops backlog, Gates A–B) | Built + locally verified; **live WhatsApp acceptance pending** |
-| HARD-05, 08–14 | Partial / owner decisions required |
-| HARD-15–17 (real-shop pilot) | Missing |
-| HARD-18–23 (multi-business, staff, onboarding, courier) | Missing (and multi-tenancy is a permanent exclusion for this codebase) |
-| V4 stretch | Only 4.5 product images built (local); 4.1–4.4 not started |
-| Portfolio demo (Render) | Was deployed 2026-09-15; **`portfolio-demo/` source folder is now missing locally** — `npm run demo:build` will fail until it is restored from git or rebuilt |
+| Area                                                                                                   | Status                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V1 — talks + remembers                                                                                 | Done, live-verified 2026-09-05                                                                                                                                |
+| V2 — keeps the books                                                                                   | Done, live-verified 2026-09-14                                                                                                                                |
+| V3 — owner Q&A + WhatsApp alerts                                                                       | Done, live-verified 2026-09-15                                                                                                                                |
+| Real-business hardening (fulfilment, STOP/START, webhook HMAC, payment claims, refunds, PII, identity) | Built + locally verified                                                                                                                                      |
+| HARD-01…HARD-07 (security/ops backlog, Gates A–B)                                                      | Built + locally verified; **live WhatsApp acceptance pending**                                                                                                |
+| HARD-05, 08–14                                                                                         | Partial / owner decisions required                                                                                                                            |
+| HARD-15–17 (real-shop pilot)                                                                           | Missing                                                                                                                                                       |
+| HARD-18–23 (multi-business, staff, onboarding, courier)                                                | Missing (and multi-tenancy is a permanent exclusion for this codebase)                                                                                        |
+| V4 stretch                                                                                             | Only 4.5 product images built (local); 4.1–4.4 not started                                                                                                    |
+| Voice notes (speech in, speech out)                                                                    | **In development** — plan in `docs/VOICE_FEATURE_PLAN.md`, rules in §11                                                                                       |
+| Portfolio demo (Render)                                                                                | Was deployed 2026-09-15; **`portfolio-demo/` source folder is now missing locally** — `npm run demo:build` will fail until it is restored from git or rebuilt |
 
 Re-verified on 2026-11-01 (Node 22 container, fresh `npm ci`):
 `npm run typecheck` ✅, `npm run build` ✅, `npm test` ✅ (27 files / 120
@@ -112,12 +113,12 @@ Core conventions (see `docs/ARCHITECTURE_GUIDELINES.md`):
 5. **Derived balances** — Σdebits − Σcredits from `ledger`; no balance
    column. Money is integer paisa (`src/money.ts`).
 6. **Forward-only order FSM** `placed → confirmed → paid → shipped →
-   delivered`, cancel only before shipping; actor-specific permissions;
+delivered`, cancel only before shipping; actor-specific permissions;
    append-only `order_status_events`.
 7. **Two-step order booking** — `prepare_order` shows a server summary;
-   only a *later* inbound message with explicit confirm wording ("confirm",
+   only a _later_ inbound message with explicit confirm wording ("confirm",
    "book it", "order") books it. Bare "yes/ok/haan/ji/done" is rejected.
-8. **Payments** — customers can only create *unverified* claims. The model
+8. **Payments** — customers can only create _unverified_ claims. The model
    has no resolution tool. Owner must send
    `APPROVE CLAIM <id> REF <ref>` then `CONFIRM APPROVE CLAIM <id> REF <ref>`
    (same for `REJECT` / `REVERSE`). SQLite triggers enforce the links.
@@ -270,6 +271,7 @@ rows — kept for history); README rewritten; `.gitattributes` added;
 `npm run live:verify`, read-only).
 
 Still open:
+
 - **COD decision needed (HARD-09/10):** the FSM only allows
   `confirmed → paid → shipped`, and nothing reachable from WhatsApp sets
   `paid` (approving a payment claim credits the ledger but never changes
@@ -287,3 +289,44 @@ Still open:
   `tests/orders.test.ts`, `scripts/verify-portfolio-demo.ts`.
 - WAHA is an unofficial WhatsApp Web bridge: ban risk; HARD-13 is the
   decision to move to the official WhatsApp Cloud API for a real client.
+
+## 11. Voice notes feature (IN DEVELOPMENT, started 2026-11-27)
+
+Customers may send WhatsApp voice notes (Pashto, Urdu, English, other
+languages) and get a spoken answer back. The full build plan, phases and
+acceptance tests are in `docs/VOICE_FEATURE_PLAN.md`; build it **one phase at
+a time** and stop for the owner's live test after each phase.
+
+Non-negotiable design rules:
+
+1. **Cascade only:** voice note -> speech-to-text -> the existing customer
+   turn (same tools, same 18 send checks) -> text-to-speech -> voice note.
+   Never use a speech-to-speech model that bypasses the send guards.
+2. **Speak only checked text:** text-to-speech runs only on a body that has
+   already passed every check in `send-guards.ts`. A voice reply replaces
+   the text reply for that inbound event; it is still exactly one visible
+   reply in `send_ledger`. If speech generation fails, send the same checked
+   text instead (never leave the customer silent).
+3. **Unclear audio never acts:** if the transcript is flagged unclear, ask
+   the customer to repeat and run no tool that changes data.
+4. **Same order rules:** a spoken "haan" / "ok" does not book an order; the
+   transcript must contain the explicit confirmation like typed text.
+5. **Owner money and fulfilment commands are typed only:** `APPROVE CLAIM`,
+   `REJECT`, `REVERSE`, `SHIP ORDER`, `DELIVER ORDER` and their `CONFIRM`
+   steps are never accepted from a voice note. Owner voice notes may only be
+   used for questions.
+6. **Privacy:** audio bytes stay in memory and are discarded after
+   processing; only the transcript is stored (like a typed message). Never
+   log audio, transcripts or phone numbers outside the existing redacted
+   paths; traces record durations, providers and flags only.
+7. **One AI seam still applies:** Gemini audio transcription goes through
+   `callModel` in `src/llm.ts`. Other speech providers (Azure Speech, Groq)
+   get one small module each under `src/voice/`, using built-in `fetch` (no
+   new runtime dependencies).
+8. **Fail closed and off by default:** `VOICE_ENABLED=false` unless set; a
+   missing provider key disables that provider, never the whole bot.
+9. **Providers are swappable by config:** speech-to-text `gemini` (primary)
+   or `groq` (fallback); text-to-speech `azure` (primary) or `none`.
+10. **Cost visible:** audio seconds, transcription/speech latency, unclear
+    rate and characters spoken are metrics on the existing dashboard and
+    count against a daily voice budget.
