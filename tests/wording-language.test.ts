@@ -98,6 +98,26 @@ test('Roman Urdu and Urdu human promises are detected, including the exact live 
   }
 });
 
+test('FIX1 (live 2026-11-27): the five exact empty follow-up promises from the live test, and close variants', () => {
+  const promises = [
+    'main check karke batata hoon',
+    'jaise hi pata chalta hai aapko update karta hoon',
+    'confirm karke batata hoon',
+    'Ahmed ko forward kar di gayi hai taake woh isay update kar sakein',
+    'detail note kar raha hoon',
+    // close variants
+    'pata karke batati hoon',
+    'verify karke batata hoon',
+    'aapko update karti hoon',
+    'Ahmed ko forward kar diya hai taake woh dekh sakein',
+    'yeh detail note kar rahi hoon',
+  ];
+  for (const body of promises) {
+    assert.equal(detectHumanPromise(body), true, body);
+    assert.equal(checkHandoffClaimReply(body).ok, false, body);
+  }
+});
+
 test('truthful or unrelated Roman Urdu is not treated as a human promise', () => {
   const allowed = [
     'Maine Ahmed ko alert bhej diya hai.',
@@ -105,6 +125,8 @@ test('truthful or unrelated Roman Urdu is not treated as a human promise', () =>
     'Aapka order 3 se 5 din mein deliver ho jaye ga.',
     'Yeh rang aapko zaroor pasand aaye ga.',
     'Aap kis size mein lena chahen ge?',
+    'Maine already note kar liya hai.',
+    'Aapka order already update ho gaya hai.',
   ];
   for (const body of allowed) {
     assert.equal(detectHumanPromise(body), false, body);

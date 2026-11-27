@@ -34,11 +34,14 @@ const HUMAN_ACTION_CLAIM = new RegExp(
   'i',
 );
 
+// "forward\w*" (not just "forwarded?"): live 2026-11-27 example "Ahmed ko
+// forward kar di gayi hai" uses the bare English loanword "forward" as the
+// root of an Urdu passive construction, which "forwarded?" alone does not match.
 const HANDOFF_FACT_CLAIM = new RegExp(
-  String.raw`(?:\b(?:notified?|told|alerted?|sent|forwarded?|escalated?|recorded|bhej\w*|pohcha\w*)\b` +
+  String.raw`(?:\b(?:notified?|told|alerted?|sent|forward\w*|escalated?|recorded|bhej\w*|pohcha\w*)\b` +
     String.raw`[^.!?\n]{0,70}\b${HUMAN_TARGET}\b|` +
     String.raw`\b${HUMAN_TARGET}\b[^.!?\n]{0,70}` +
-    String.raw`\b(?:notified?|told|alerted?|sent|forwarded?|escalated?|recorded|bhej\w*|pohcha\w*)\b)`,
+    String.raw`\b(?:notified?|told|alerted?|sent|forward\w*|escalated?|recorded|bhej\w*|pohcha\w*)\b)`,
   'i',
 );
 

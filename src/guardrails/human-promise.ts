@@ -70,6 +70,27 @@ const PATTERNS: readonly RegExp[] = [
   // auxiliary گے/گا/گی within the same sentence. (\b does not work for
   // Arabic script, hence no word boundaries.)
   /(?:رابط|کال|فون|جواب|بات|واپس|بتا)[^.!?؟۔\n]{0,30}(?:گے|گا|گی)/u,
+
+  // FIX1 (live 2026-11-27): first-person PRESENT-tense self-promises, not the
+  // future-tense "-ga/-ge/-gi" shape above. Live examples: "main check karke
+  // batata hoon", "confirm karke batata hoon" (check/confirm, having done it,
+  // "I tell") — customers read this exactly like a future promise.
+  new RegExp(
+    `\\b(?:check|confirm|verify|pata)\\w*\\s*kar\\s*k[ea]\\b${gap(15)}\\bbata(?:t[ai]|doon)\\s*(?:hoon|hun)\\b`,
+    'i',
+  ),
+  // "jaise hi pata chalta hai aapko update karta hoon" / "... update kar doon ga":
+  // a first-person "I update/tell you" promise, present or future tense.
+  new RegExp(`\\b(?:update|bata)\\w*\\s*(?:kar(?:ta|ti|te)|de\\w*)\\s*(?:hoon|hun|doon)\\b`, 'i'),
+  // "detail note kar raha/rahi hoon" — present-continuous self-action framed
+  // as a promise to follow up, not a statement of something already done.
+  new RegExp(`\\bnote\\w*\\s*kar\\s*ra(?:ha|hi)\\s*(?:hoon|hun)\\b`, 'i'),
+  // "Ahmed ko forward kar di gayi hai TAAKE woh isay update kar sakein" — a
+  // purpose clause promising a human's future action ("so that he/she can...").
+  new RegExp(
+    `\\btaake\\b${gap(15)}\\b(?:${TARGET}|woh|wo|vo|voh)\\b${gap(30)}\\bsak(?:ein|ta|ti|te)\\b`,
+    'i',
+  ),
 ];
 
 /** True if the text promises a human (Ahmed/owner/team/staff) will personally follow up. */

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
+import { SYSTEM_PROMPT } from '../src/agent/prompts';
 import { checkSupportUpsellReply, customerSafeProductRecord } from '../src/business-grounding';
 import { catalogFingerprint, verifyCatalogApproval } from '../src/catalog';
 import { db } from '../src/db';
@@ -28,12 +29,22 @@ test('search_catalog fails closed until the current catalog is explicitly approv
     const blocked = searchCatalog.execute({ query: 'What is the return policy?' }, { customerId: 1 }) as Record<string, unknown>;
     assert.equal(blocked.found, false);
     assert.equal(blocked.configuration_error, true);
+    // FIX1 (live 2026-11-27): the instruction must never tell the model to
+    // promise a personal follow-up — route to the deterministic handoff tools.
+    assert.doesNotMatch(String(blocked.instruction), /confirm and get back/i);
+    assert.match(String(blocked.instruction), /notify_owner/);
 
     const catalog = fs.readFileSync(path.join(__dirname, '..', 'catalog.md'), 'utf8');
     process.env.APPROVED_CATALOG_SHA256 = catalogFingerprint(catalog);
     const approved = searchCatalog.execute({ query: 'What is the return policy?' }, { customerId: 1 }) as Record<string, unknown>;
     assert.equal(approved.found, true);
     assert.equal(approved.title, 'Return Policy');
+
+    const noMatch = searchCatalog.execute({ query: 'Where is the nearest spaceship repair workshop?' }, { customerId: 1 }) as Record<string, unknown>;
+    assert.equal(noMatch.found, false);
+    assert.doesNotMatch(String(noMatch.instruction), /confirm and get back/i);
+    assert.match(String(noMatch.instruction), /notify_owner/);
+    assert.match(String(noMatch.instruction), /send_handoff_status/);
   } finally {
     if (prior === undefined) delete process.env.APPROVED_CATALOG_SHA256;
     else process.env.APPROVED_CATALOG_SHA256 = prior;
@@ -126,6 +137,15 @@ test('product searches report current-catalog scope and reject internal placehol
   } finally {
     db.exec('rollback');
   }
+});
+
+test('search_catalog tool description never tells the model to promise a personal follow-up', () => {
+  assert.doesNotMatch(searchCatalog.description, /confirm and get back/i);
+});
+
+test('SYSTEM_PROMPT routes an unanswered catalog question to the deterministic handoff, not a self-promise', () => {
+  assert.doesNotMatch(SYSTEM_PROMPT, /confirm and get back/i);
+  assert.match(SYSTEM_PROMPT, /found:false[\s\S]{0,200}notify_owner/);
 });
 
 test('support conversations reject unrelated upselling but allow issue-focused replies', () => {

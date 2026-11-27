@@ -166,8 +166,8 @@ export const searchCatalog: ToolDef = {
   description:
     "Search Ahmed's catalog/FAQ document for general questions — what he sells, return policy, " +
     'delivery info, etc. This does NOT check live availability or exact prices — use check_stock for ' +
-    "that. If this returns found:false, do NOT guess an answer — tell the customer you'll " +
-    'confirm and get back to them.',
+    'that. If this returns found:false, do NOT guess an answer, and do NOT promise to personally ' +
+    'check, confirm, or get back to the customer yourself — call notify_owner then send_handoff_status.',
   input_schema: {
     type: 'object',
     properties: {
@@ -185,7 +185,9 @@ export const searchCatalog: ToolDef = {
         found: false,
         configuration_error: true,
         instruction:
-          'The business-policy catalog is not owner-approved or has changed since approval. Do not answer from memory; notify the owner.',
+          'The business-policy catalog is not owner-approved or has changed since approval. Do not ' +
+          'answer from memory and do not promise to personally check or follow up — call notify_owner ' +
+          'then send_handoff_status.',
       };
     }
     const match = findBestMatch(approved.sections, query);
@@ -193,8 +195,9 @@ export const searchCatalog: ToolDef = {
       return {
         found: false,
         instruction:
-          "Nothing in the catalog answers this — do not guess. Tell the customer you'll " +
-          'confirm and get back to them.',
+          'Nothing in the catalog answers this — do not guess, and do not promise to personally check, ' +
+          'confirm, or get back to the customer. Call notify_owner then send_handoff_status so the ' +
+          'customer gets the exact honest status.',
       };
     }
     return {
