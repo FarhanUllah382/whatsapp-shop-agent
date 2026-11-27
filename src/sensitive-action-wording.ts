@@ -47,11 +47,15 @@ export const REFUND_REJECTED_MESSAGE_ROMAN_URDU =
 
 // Last-resort reply when every send was vetoed (moved here from
 // agent/customer-turn.ts so all fixed customer texts live together). No
-// promise about a person, no number.
+// promise about a person, no number. FIX2 (live 2026-11-27): this used to ask
+// the customer to resend their question — but the inbound message is already
+// saved (every inbound message is recorded before a turn even starts), so
+// that instruction was both false-sounding and unnecessary. State the fact
+// instead of asking for anything.
 export const GENERIC_FALLBACK_MESSAGE =
-  "Sorry, I couldn't answer that properly just now. Please send your question again in a slightly different way.";
+  "Sorry, I couldn't give a complete answer just now. Your message has already been saved — no need to send it again.";
 export const GENERIC_FALLBACK_MESSAGE_ROMAN_URDU =
-  'Maazrat, abhi is ka sahi jawab nahi de saka. Meherbani karke apna sawal thore mukhtalif alfaaz mein dobara bhej dein.';
+  'Maazrat, abhi iska mukammal jawab nahi de saka. Aapka message pehle hi save ho gaya hai — dobara bhejne ki zaroorat nahi.';
 
 type LocalizedVariants = { en: string; roman_ur: string };
 

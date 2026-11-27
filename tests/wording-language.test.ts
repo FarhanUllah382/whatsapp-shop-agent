@@ -7,6 +7,12 @@ import { test } from 'node:test';
 // question was handed straight to Ahmed instead of getting the policy answer.
 
 process.env.GEMINI_API_KEY = 'TEST-GEMINI-KEY-wording-language';
+// A number past its warm-up window, like any real deployment (CLAUDE.md
+// requires PACING_NUMBER_ACTIVATED_ON to be set) — this file's tests send
+// real messages through the real pacing path and share one db/one "today",
+// so without this the file's own cumulative send count can tip a later,
+// unrelated test over the intentionally tiny day-0 warm-up cap.
+process.env.PACING_NUMBER_ACTIVATED_ON = '2020-01-01';
 
 import { runTurn } from '../src/agent';
 import { chooseFallbackReply } from '../src/agent/customer-turn';
@@ -219,6 +225,36 @@ test('every localized fixed text passes every send guard for its own facts', asy
     }
   } finally {
     restorePacing();
+  }
+});
+
+test('FIX2 (live 2026-11-27): three unknown-answer questions in a row each get the fixed handoff reply, not a spinning block or the resend-asking fallback', async () => {
+  const questions = [
+    'jacket ki zip YKK ki hai?',
+    'What exact fabric is the hoodie made of?',
+    'kameez ki stitching kahan hoti hai?',
+  ];
+  const sends: string[] = [];
+  for (let i = 0; i < questions.length; i += 1) {
+    const phone = `9235${String(Date.now()).slice(-7)}${i}`;
+    await withGeminiStub(
+      [
+        () => call('notify_owner', { reason: 'Unknown catalog question' }),
+        () => call('send_handoff_status'),
+        () => [{ text: 'done' }],
+      ],
+      () => runTurn(
+        phone,
+        questions[i],
+        async (body) => { sends.push(body); return { providerMessageId: `fix2-${i}` }; },
+        `fix2-${phone}`,
+      ),
+    );
+  }
+  assert.equal(sends.length, 3, sends.join(' | '));
+  for (const body of sends) {
+    assert.doesNotMatch(body, /dobara bhej dein|send your question again/i, body);
+    assert.match(body, /record/i, body);
   }
 });
 

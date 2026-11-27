@@ -97,7 +97,7 @@ test('a turn whose every reply is blocked still reaches the customer, every time
   // customer wrote English, so the fallback is English (FIX4 language rule).
   assert.equal(sends.length, 3, `expected 3 replies, got ${sends.length}`);
   for (const body of sends) {
-    assert.match(body, /Sorry, I couldn't answer that properly/);
+    assert.match(body, /Sorry, I couldn't give a complete answer/);
     assert.doesNotMatch(body, /7 pieces/);
   }
   const customer = db.prepare('select id from customers where phone = ?').get(phone) as { id: number };

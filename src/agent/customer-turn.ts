@@ -216,10 +216,17 @@ async function runCustomerTurn(
   const handoffStatusTool = createSendHandoffStatusTool(
     () => handoffFacts,
     (body, ctx) =>
+      // FIX2 (live 2026-11-27): this is one of a handful of exact fixed status
+      // texts (buildHandoffStatusMessage) — identical by design across every
+      // customer who gets the same status. The anti-ban spinning check exists
+      // for AI-written template blasts, not this; without skipSpinning the
+      // 3rd+ identical status in the rolling window was vetoed, so the
+      // customer got nothing (or a reworded, now-forbidden promise) instead.
       makeSendMessageTool(sendToCustomer, turnKey, {
         authorizedHandoffBody: body,
         sensitiveActionFacts,
         permanentIdempotency: Boolean(inboundEventKey),
+        skipSpinning: true,
       }).execute(
         { body },
         ctx,
