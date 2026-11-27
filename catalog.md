@@ -1,347 +1,388 @@
-# Ahmed's Shop Customer Catalog and Policies
+# Ahmed's Shop: Customer Catalog and Shop Policies
 
-This file is the owner-maintained source of truth for general customer-facing
-product information and business policies. The assistant reads one `##`
-section at a time through `search_catalog`.
+TEST SHOP. The business details below (address, hours, courier, fabrics,
+measurements) are realistic sample details written for live testing. Replace
+them with the real shop's details before serving real customers.
 
-Live products, exact prices, sizes, colors, and availability come from the
-SQLite product catalog through `check_stock`, not from this document. Exact
-stock quantities are private. Payment destinations come only from secured
-runtime configuration. Never add customer details, credentials, account
-numbers, transaction references, supplier information, costs, margins, or
-internal notes here.
+This file is the owner-maintained source of truth for customer-facing shop
+information. The assistant reads one `##` section at a time through
+`search_catalog`. Live prices, sizes, colours and availability come from the
+product database through `check_stock`, not from this file. Payment account
+details come only from secured server configuration.
 
 After Ahmed changes and reviews this file, its SHA-256 must be placed in
 `APPROVED_CATALOG_SHA256`. Until the exact file is approved, policy searches
-fail closed instead of allowing the assistant to treat draft wording as fact.
+fail closed.
 
 ## Store Overview
 
-Ahmed's Shop sells clothing and footwear through WhatsApp. The general product
-range includes hoodies, shirts, kurtas, trousers, jeans, T-shirts, running
-shoes, sandals, and jackets. A category appearing here does not guarantee that
-every size, color, design, or price is currently available.
+Ahmed's Shop is a family-run clothing and footwear shop in Peshawar, selling
+since 2019. We sell men's everyday wear: hoodies, casual shirts, kurtas, chino
+trousers, jeans, T-shirts, running shoes, sandals and light jackets.
 
-The assistant must check the live product catalog before offering a specific
-item, quoting its exact price, or saying that a requested quantity can be
-fulfilled.
+Most customers order through this WhatsApp number, and we deliver all over
+Pakistan. Customers in Peshawar are also welcome to visit the shop to see
+sizes and colours in person.
+
+We sell our own label, "Ahmed's". These are not copies of international
+brands. We do not sell women's clothing, kids' sizes, shalwar kameez suits,
+caps, watches, bags, perfume or accessories.
+
+Common ways customers ask: dukan, shop ke baare mein, kya bechte ho, kya milta
+hai.
+
+## Shop Location and Address
+
+Ahmed's Shop, Shop No. 14, Ground Floor, Sample Trade Centre, Saddar Road,
+Peshawar Cantt, Khyber Pakhtunkhwa. (Sample test address.)
+
+The shop is a 2-minute walk from the Saddar main bazaar. Street parking is
+free in front of the building.
+
+Common ways customers ask: dukan kahan hai, address, location, shop ka pata,
+visit karna hai.
+
+## Shop Timings and Opening Hours
+
+The shop is open Monday to Saturday, 11:00 am to 9:00 pm. On Friday it closes
+for Jumu'ah prayers from 1:00 pm to 3:00 pm. The shop is closed on Sunday.
+
+This WhatsApp assistant replies to customers at any hour. Ahmed personally
+replies during shop hours, usually within 2 to 3 hours. Messages that need
+Ahmed after closing time are answered the next working day.
+
+On Eid and other public holidays, the shop and dispatch may close for a few
+days; we announce holiday dates on this number.
+
+Common ways customers ask: timing, kab khulti hai, kitne baje, band kab hoti
+hai, Sunday ko khuli hai.
 
 ## Current Product Range
 
-The general product categories are:
+Our product lines are:
 
-- Hoodies
-- Shirts
-- Kurtas
-- Trousers
-- Jeans
-- T-shirts
-- Running shoes
-- Sandals
-- Jackets
+- Hoodies: Black Hoodie
+- Shirts: Casual Shirt
+- Kurtas: Classic Kurta
+- Trousers: Chino Trouser
+- Jeans: Slim Fit Jeans
+- T-shirts: Basic T-Shirt
+- Shoes: Running Shoes
+- Sandals: Comfort Sandals
+- Jackets: Lightweight Jacket
 
-Only active records returned by the live product catalog may be described as
-currently available. If no matching record is found, say that no match was
-found in the current catalog. Do not claim that Ahmed never sells the item.
+Each size of a product usually comes in one colour only, so always check the
+exact size and colour together. Live availability is confirmed for each
+order.
 
 ## Hoodies
 
-The approved public product name is Black Hoodie. The currently recorded
-variant is black in Medium size.
+Black Hoodie: a pullover hoodie with a front kangaroo pocket and a drawstring
+hood. Fabric: 80% cotton, 20% polyester fleece, brushed soft on the inside.
+It is warm enough for Peshawar winter evenings but is not waterproof.
 
-Its current selling price and availability must always be read from the live
-product catalog. Do not place an exact stock quantity in a customer reply.
-
-Material, fabric weight, waterproofing, season, brand, manufacturing origin,
-and other attributes are not currently documented. If a customer asks about
-one of these attributes, confirm it with Ahmed rather than guessing.
+Size and colour: Medium in black only. Regular fit. Price: Rs 800.
 
 ## Shirts
 
-The current catalog includes Casual Shirts in S, M, L, and XL, with
-navy, white, and black variants. Current recorded prices range from Rs 2,200 to
-Rs 2,400.
+Casual Shirt: a full-sleeve button-down shirt with a single chest pocket.
+Fabric: 100% cotton poplin, breathable, suitable for summer and office wear.
+Regular fit.
 
-This range is general information only. Check the live product catalog for the
-current item, exact price, size, color, and availability before making an
-offer or preparing an order.
+Sizes and colours: Small navy, Medium navy, Large white, XL black. Prices
+from Rs 2,200 to Rs 2,400 depending on size.
 
 ## Kurtas
 
-The current catalog includes Classic Kurtas in S, M, L, and XL, with
-white, black, and navy variants. Current recorded prices range from Rs 3,200 to
-Rs 3,500.
+Classic Kurta: a plain, round-collar kurta with side pockets and no
+embroidery. Fabric: wash-and-wear blend (65% polyester, 35% cotton) that
+needs little ironing. Regular fit, knee length.
 
-This range is general information only. Check the live product catalog for the
-current item, exact price, size, color, and availability before making an
-offer or preparing an order.
+Sizes and colours: Small white, Medium white, Large black, XL navy. Prices
+from Rs 3,200 to Rs 3,500. The kurta is sold alone, without shalwar.
 
 ## Trousers
 
-The current catalog includes Chino Trousers in S, M, L, and XL, with
-beige, black, grey, and navy variants. Current recorded prices range from
-Rs 2,800 to Rs 3,100.
+Chino Trouser: a flat-front chino with two side pockets and two back pockets.
+Fabric: 98% cotton twill with 2% stretch for comfort. Slim-regular fit.
 
-This range is general information only. Check the live product catalog for the
-current item, exact price, size, color, and availability before making an
-offer or preparing an order.
+Sizes and colours: Small beige, Medium black, Large grey, XL navy. Prices
+from Rs 2,800 to Rs 3,100.
 
 ## Jeans
 
-The current catalog includes Slim Fit Jeans in waist sizes 30, 32, 34,
-and 36, with blue and black variants. Current recorded prices range from
-Rs 3,300 to Rs 3,600.
+Slim Fit Jeans: five-pocket jeans, mid-rise, slim through the leg. Fabric:
+98% cotton, 2% elastane denim with light stretch. Inside leg length 32
+inches; length can be shortened by any local tailor.
 
-Check the live product catalog for the requested waist size, color, exact
-price, and availability. Do not infer fabric weight, stretch, cut details, or
-brand when those attributes are not recorded.
+Waist sizes and colours: 30 blue, 32 black, 34 blue, 36 black. Prices from
+Rs 3,300 to Rs 3,600.
 
 ## T-Shirts
 
-The current catalog includes Basic T-Shirts in S, M, L, and XL, with
-white, black, olive, and navy variants. Current recorded prices range from
-Rs 1,200 to Rs 1,350.
+Basic T-Shirt: a plain crew-neck half-sleeve T-shirt (tee). Fabric: 100%
+cotton jersey, 180 GSM, soft and breathable. Regular fit.
 
-Check the live product catalog for the requested size, color, exact price, and
-availability. Fabric composition and weight require Ahmed's confirmation when
-they are not recorded.
+Sizes and colours: Small white, Medium black, Large olive, XL navy. Prices
+from Rs 1,200 to Rs 1,350.
 
 ## Shoes
 
-The current catalog includes Running Shoes in sizes 40, 41, 42, and 43,
-with black, white, navy, and grey variants. Current recorded prices range from
-Rs 4,500 to Rs 4,800.
+Running Shoes: lace-up sports shoes (sneakers) with a breathable mesh upper
+and a cushioned EVA foam sole. Good for walking, gym and light running. Not
+waterproof.
 
-Check the live product catalog for the requested size, color, exact price, and
-availability. Do not invent brand, sole material, waterproofing, or performance
-claims.
+EU sizes and colours: 40 black, 41 white, 42 navy, 43 grey. Prices from
+Rs 4,500 to Rs 4,800. See the Size Guide for UK size conversion.
 
 ## Sandals
 
-The current catalog includes Comfort Sandals in sizes 39, 40, 41, and
-42, with brown, black, and tan variants. Current recorded prices range from
-Rs 2,200 to Rs 2,350.
+Comfort Sandals (chappal): open sandals with synthetic leather straps, a
+Velcro adjustable strap and a soft rubber sole. Suitable for daily wear and
+summer.
 
-Check the live product catalog for the requested size, color, exact price, and
-availability. Material and manufacturing details require confirmation when
-they are not recorded.
+EU sizes and colours: 39 brown, 40 black, 41 tan, 42 brown. Prices from
+Rs 2,200 to Rs 2,350.
 
 ## Jackets
 
-The current catalog includes Lightweight Jackets in S, M, L, and XL,
-with black, navy, olive, and charcoal variants. Current recorded prices range
+Lightweight Jacket: a zip-up jacket with a stand collar and two zip pockets.
+Fabric: polyester shell with a light inner lining. Water-resistant in light
+rain, but not made for heavy rain or snow. Good for autumn and mild winter.
+
+Sizes and colours: Small black, Medium navy, Large olive, XL charcoal. Prices
 from Rs 5,200 to Rs 5,800.
 
-Check the live product catalog for the requested size, color, exact price, and
-availability. Warmth, lining, waterproofing, and fabric details require Ahmed's
-confirmation when they are not recorded.
+## Size Guide
 
-## Sizes and Colors
+Body measurements in inches. If you are between two sizes, choose the larger
+size.
 
-The general clothing size labels used by the shop are S (Small), M (Medium), L
-(Large), and XL (Extra Large). Jeans may use waist sizes such as 30 to 36, and
-footwear may use numeric sizes such as 39 to 43. Not every product is available
-in every size or color.
+| Size       | Chest | Shirt and T-shirt length | Kurta length |
+| ---------- | ----- | ------------------------ | ------------ |
+| Small (S)  | 38    | 27                       | 40           |
+| Medium (M) | 40    | 28                       | 41           |
+| Large (L)  | 42    | 29                       | 42           |
+| XL         | 44    | 30                       | 43           |
 
-The assistant must use the live product catalog for a requested product, size,
-and color. It must not infer one variant's availability from another variant.
+Black Hoodie (Medium): chest 42, length 27. Jackets are cut 2 inches looser
+in the chest than the table, so they fit over a sweater.
 
-## Product Features
+Chino Trousers: Small waist 30, Medium waist 32, Large waist 34, XL waist 36.
+Jeans use the waist size directly (30, 32, 34, 36).
 
-The approved structured product fields are product name, category, size,
-color, public price, and availability. A customer's budget and requested
-quantity may also be checked against the live catalog.
+Shoes and sandals use EU sizes: EU 39 = UK 5.5, EU 40 = UK 6.5, EU 41 = UK
+7.5, EU 42 = UK 8, EU 43 = UK 9.
 
-Features not recorded in those fields, such as waterproofing, exact fabric,
-lining, weight, brand, or manufacturing origin, require confirmation from
-Ahmed. Absence of a feature from the catalog is not proof that the product
-does or does not have it.
+Common ways customers ask: size chart, measurement, chest kitna hai, mera size
+kya hoga, fitting.
+
+## Fabric Care
+
+Wash cotton shirts, T-shirts and kurtas in cold or lukewarm water with
+similar colours. Wash jeans inside out. Do not bleach. Iron cotton on medium
+heat; the kurta and jacket need little or no ironing. Hang the hoodie and
+jacket to dry; do not tumble dry. Wipe shoes and sandals with a damp cloth;
+do not machine wash them.
 
 ## Product Availability
 
-Customer-visible availability is limited to in stock, low stock, out of stock,
-or whether a specifically requested quantity can be fulfilled. Exact internal
-stock quantities are not customer-facing information.
+We show availability as in stock, low stock or out of stock, and we confirm
+whether the quantity you want is available. We do not share exact stock
+counts. Availability can change quickly; stock is reserved only when your
+order is confirmed.
 
-Availability can change after a conversation. Stock is reserved only when the
-backend successfully confirms the order; a conversational statement alone
-does not reserve an item.
+If an item is out of stock, we cannot promise a restock date.
 
 ## Prices
 
-The live product catalog is the authority for exact selling prices. A general
-price range in this document must never override the live price of a specific
-product.
-
-The server recalculates every order from current product records. A price typed
-by a customer or generated by the assistant cannot override the server price.
-If the price changes before confirmation, the customer must receive and
-confirm a fresh order summary.
+All prices are in Pakistani rupees and include all taxes. Delivery is free,
+so the order total is simply the price of the items. The price shown in your
+order summary is the final price; prices are not negotiated in chat.
 
 ## Discounts
 
-No discount is guaranteed merely because a customer asks for one. The
-assistant must not grant or promise a discount of 5 percent or more without
-Ahmed's confirmation.
+We do not give a discount just for asking, because our prices are already
+kept low. During Eid and season-end sales, discounted prices are announced on
+this number and shown directly in the order summary.
 
-When approval is required, the assistant may create an owner handoff and must
-report only the handoff state returned by the system. It must not say Ahmed
-approved or viewed the request unless a verified event proves that action.
+For bulk orders of 5 or more pieces, Ahmed may offer a special price. Any
+discount of 5% or more needs Ahmed's personal approval.
+
+Common ways customers ask: discount, kam kar do, rate kam, sale kab hai,
+offer.
 
 ## Payment Methods
 
-Cash on Delivery (COD) is available.
+Cash on Delivery (COD) is available all over Pakistan: you pay the courier rider
+in cash when the parcel arrives. There is no extra charge for COD.
 
-Bank transfer, Easypaisa, and JazzCash are available only when the server's
-payment-options tool confirms that Ahmed has configured complete and valid
-details for that method. Missing or incomplete configuration makes the method
-unavailable.
+Bank transfer, Easypaisa and JazzCash are accepted only when the assistant
+sends our verified account details in this chat through the payment tool. If
+those details are not offered, please choose Cash on Delivery. We never ask
+for your card number, PIN or OTP.
 
-Exact account names, wallet numbers, bank details, and IBANs must be sent only
-by the dedicated server-controlled payment tool. The assistant must never
-invent, rewrite, or send placeholder payment details.
+Common ways customers ask: payment kaise karun, COD hai, cash on delivery,
+online payment, Easypaisa, JazzCash, bank transfer.
 
 ## Payment Verification
 
-A customer's statement or screenshot saying that payment was made is an
-unverified payment claim. It does not mark an order paid and does not change
-the customer's balance.
-
-Only Ahmed's authorized review or a future trusted payment-provider result may
-verify payment. Until then, the assistant must describe it as pending review.
-Screenshots are evidence to review, not proof of payment.
+If you pay online, send a message once the payment is done; a screenshot
+helps. Ahmed checks every payment against our account during shop hours.
+Until he has checked it, the payment is recorded as pending review, and the
+order is not marked as paid.
 
 ## Ordering Process
 
-Before preparing an order, collect the selected product and quantity,
-recipient name, contact number, complete delivery address, city, payment
-method, and any optional postal code or delivery landmark.
+To order, send the product, size, colour and quantity, plus the recipient's
+full name, mobile number, complete address, city and preferred payment
+method. A nearby landmark helps the courier.
 
-The server validates the product, current price, requested quantity, payment
-method, and delivery details. It then creates a summary for the customer. This
-summary is a draft and does not book or reserve the order.
+We then send an order summary with the final total. Please check it, then
+reply "confirm order" to book it. A simple "ok" does not book the order. The
+order is booked and the stock reserved only after the confirmation succeeds.
 
-The customer must explicitly confirm the complete summary in a later message.
-Only a successful backend confirmation creates the order and reserves stock.
-The assistant must report the actual backend result.
+Orders booked before 3:00 pm Monday to Friday are usually dispatched the next
+working day.
+
+Common ways customers ask: order kaise karun, order dena hai, book karna hai,
+mangwana hai.
 
 ## Order Changes and Cancellation
 
-A customer may request cancellation before the order has shipped. The backend
-checks the current order state before accepting the cancellation.
+You can cancel or change an order free of charge until it has been
+dispatched. A change of product, size, quantity, address or payment method
+needs a new order summary and a new "confirm order".
 
-An order that has already shipped or been delivered cannot be cancelled
-through the normal cancellation path. The customer may instead ask about the
-return or refund process when applicable.
-
-Changes to product, quantity, price, delivery information, or payment method
-may require a new validated order summary and a new explicit confirmation.
+Once an order has been dispatched, it cannot be cancelled; you can use the
+return or exchange policy after delivery instead.
 
 ## Order Status and Tracking
 
-Order status must come from the database and must be tied to the WhatsApp
-identity that owns the order. A name, phone number, delivery contact, or order
-number by itself is not authorization to view another customer's information.
+Order numbers start with ORD-. You can ask about your own order at any time
+from the same WhatsApp number you ordered with, and we will tell you its
+current status: placed, confirmed, paid, shipped, delivered or cancelled.
 
-Customer-facing order references begin with `ORD-`. The assistant may report
-the real stored state, such as placed, confirmed, paid, shipped, delivered, or
-cancelled. If no courier tracking record exists, it must not invent a courier,
-tracking number, route, location, or delivery event.
+After dispatch, Ahmed sends the courier's tracking number on this chat. For
+privacy, we only share order details with the WhatsApp number that placed
+the order.
 
 ## Delivery
 
-Delivery is available across Pakistan.
+We deliver all over Pakistan, to every city that our courier partners, TCS
+and Leopards Courier, cover. Standard delivery is free on every order.
 
-Standard delivery is free, and the usual estimate is 3 to 5 business days
-after order confirmation. The separate delivery sections below provide the
-approved details and limitations.
+How long delivery takes:
 
-If a destination, remote area, or special delivery condition is not covered by
-this policy, confirm it with Ahmed before promising service.
+- Peshawar: 1 to 2 working days after dispatch
+- Other cities in Khyber Pakhtunkhwa: 2 to 4 working days
+- Rest of Pakistan: 3 to 5 working days
+
+These are usual times, not guarantees. Delays can happen on public holidays,
+in bad weather, or in remote areas such as upper Chitral and Kohistan.
+Delivery to remote areas needs Ahmed's confirmation first.
+
+Common ways customers ask: delivery kitne din mein, kab tak milega, parcel
+kab aayega, Swat ya Mardan mein delivery.
 
 ## Delivery Charges
 
-Standard delivery is free across Pakistan under the currently documented
-policy.
-
-The assistant must not invent surcharges, same-day fees, remote-area charges,
-or another delivery fee. Any exceptional charge requires Ahmed's confirmation
-before it is promised to a customer.
+Delivery is free on all orders across Pakistan, with no minimum order amount
+and no extra Cash on Delivery charge. We do not offer same-day or express
+delivery.
 
 ## Delivery Time
 
-Orders are normally processed Monday to Friday during business hours. Delivery
-usually takes 3 to 5 business days after order confirmation, depending on the
-customer's location.
+Orders booked before 3:00 pm Monday to Friday are usually dispatched the next
+working day. After dispatch, delivery usually takes 1 to 2 working days in
+Peshawar, 2 to 4 in the rest of Khyber Pakhtunkhwa, and 3 to 5 in the rest of
+Pakistan. These are estimates, not a guaranteed date.
 
-This is an estimate, not a guaranteed arrival date. The assistant must not
-promise a specific dispatch or delivery date unless it is supported by a real
-order or courier event.
+## Receiving Your Parcel
+
+The rider hands over the sealed parcel and collects the cash for COD orders.
+Couriers do not allow the parcel to be opened before payment. Please record a
+short video while opening the parcel; it helps if anything is missing or
+damaged.
+
+## Damaged or Wrong Parcel
+
+If your parcel arrives damaged, has a missing piece, or has the wrong
+product, size or colour, message us within 48 hours of delivery with photos
+or the opening video. After Ahmed reviews it, we send the correct product or
+refund you, and we pay the return courier cost for these cases.
+
+Common ways customers ask: kharab aya, galat item, size galat, piece kam hai,
+toota hua.
 
 ## Return Policy
 
-A customer may request a return within 7 days of delivery.
+Returns are accepted within 7 days of delivery if the product is unused, unworn,
+unwashed and in its original condition with tags and packaging. Products that
+have been worn, washed, altered or damaged after delivery cannot be
+returned.
 
-To be eligible, the product must be unused and unworn, in its original
-condition, with its original tags and packaging attached. Products that have
-been worn, washed, damaged after delivery, or altered are not eligible under
-the standard policy.
+For a change-of-mind return, the customer pays the return courier cost.
+Every return is reviewed by Ahmed before it is accepted.
 
-The return request is still subject to review. If a situation is not clearly
-covered here, create an owner handoff rather than inventing an exception or
-promising acceptance.
+Common ways customers ask: wapsi, wapis karna, return karna hai, pasand
+nahi aaya.
 
 ## Exchange Policy
 
-Eligible products may be exchanged, including for a different size, within 7
-days of delivery under the same condition requirements as returns: unused,
-unworn, original condition, and original tags and packaging attached.
+You can exchange a product for a different size or colour within 7 days of
+delivery, under the same condition rules as a return. The new size is checked
+for availability before we confirm the exchange.
 
-The requested replacement must be checked in the live product catalog before
-availability is promised. An exchange for a different product also requires
-Ahmed's approval. If the requested replacement is not currently found, do not
-promise that it will become available.
+Exchanging for a different product needs Ahmed's approval. We pay the courier
+cost for the first size exchange of an order.
+
+Common ways customers ask: exchange, badalna hai, size change karna, doosra
+size chahiye.
 
 ## Refund Requests
 
-A refund request may be opened only for an order belonging to the current
-WhatsApp customer and only after delivery. A delivery event within the
-documented 7-day window is eligible for review. A legacy delivered order
-without a reliable delivery timestamp requires manual review.
+Refunds are for delivered orders within 7 days of delivery. When you request
+a refund, you receive a reference starting with RFD- and can ask for its
+status at any time.
 
-Creating a refund case does not approve or execute a refund. The customer
-receives a public reference beginning with `RFD-` and may read the real case
-status. Ahmed may approve or reject the request, but approval is recorded as
-pending external execution until money is actually returned through an
-authorized process.
+Ahmed reviews each request. After an approved return reaches us and is
+checked, the money is sent back within 5 to 7 working days by bank transfer,
+Easypaisa or JazzCash. A refund is only complete once the money has actually
+been sent.
 
-The assistant must never claim that a refund was processed, sent, credited, or
-completed merely because a request was recorded or approved.
+Common ways customers ask: refund, paise wapas, money back.
+
+## Bulk and Wholesale Orders
+
+For orders of 5 or more pieces, such as for an office, a family function or a
+shop, message us the items and quantities. Ahmed replies personally with
+availability and any special price. Bulk orders are confirmed in writing
+before dispatch.
+
+## Gift Packing
+
+We do not offer gift wrapping or gift cards at the moment. Every order is
+packed in a plain courier bag, without the price written on the parcel.
+
+## Language and Voice Messages
+
+You can message us in Roman Urdu, Urdu or English. Pashto voice messages are
+coming soon; until then, please type your message so it is answered quickly.
 
 ## Customer Privacy and Order Access
 
-Order and refund information is available only to the WhatsApp identity that
-owns the record. The assistant must not disclose another customer's address,
-phone number, order history, payment evidence, balance, or case status.
-
-Customer-facing replies should minimize personal information. Contact numbers
-should be masked when displayed back during order preparation, while complete
-delivery information remains only in the authoritative fulfilment record.
+Your name, phone number and address are used only to deliver your order. We
+never share them with anyone except the courier. Order and refund details are
+shared only with the WhatsApp number that placed the order.
 
 ## Human Support
 
-When the assistant cannot safely resolve a question, it may create a support
-handoff for Ahmed through the backend. It must describe only the confirmed
-system state: recorded, pending delivery, or delivered to Ahmed's WhatsApp.
-
-A delivered alert does not prove that Ahmed viewed it, approved it, verified
-it, replied to it, or will contact the customer at a particular time. During a
-payment, refund, complaint, cancellation, or tracking conversation, resolve
-the support issue without adding an unrelated sales pitch.
+For complaints, special requests or anything the assistant cannot answer, it
+passes your message to Ahmed on his WhatsApp. Ahmed replies during shop
+hours. The assistant cannot promise an exact reply time.
 
 ## Unsupported Questions
 
-If this catalog and the controlled tools do not provide an answer, the
-assistant must not guess. It should explain that the information needs Ahmed's
-confirmation, create the appropriate handoff when necessary, and report the
-real handoff state.
+If a question is not covered in this catalog, the assistant says it needs to
+check with Ahmed instead of guessing.
