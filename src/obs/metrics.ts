@@ -53,6 +53,7 @@ export const METRIC = {
   jobEvents: define({ name: 'wa_job_events_total', help: 'Inbound job lifecycle events (queued, started, completed, deferred, retry, failed).', type: 'counter' }),
   aiBudgetUsed: define({ name: 'wa_ai_budget_used_ratio', help: 'Share of today\'s AI budget used (max of calls and tokens), 0..1.', type: 'gauge' }),
   whatsappUp: define({ name: 'wa_whatsapp_session_up', help: '1 when the WAHA session status is WORKING, else 0.', type: 'gauge' }),
+  catalogApproved: define({ name: 'wa_catalog_approved', help: '1 when catalog.md matches APPROVED_CATALOG_SHA256, else 0.', type: 'gauge' }),
   whatsappDownSeconds: define({ name: 'wa_whatsapp_down_seconds', help: 'Seconds the current WhatsApp outage has lasted (0 when working).', type: 'gauge' }),
   ownerAlertsPending: define({ name: 'wa_owner_alerts_pending', help: 'Owner alerts not yet delivered.', type: 'gauge' }),
   traceWriteFailures: define({ name: 'wa_trace_write_failures_total', help: 'Trace table writes that failed (the turn continued).', type: 'counter' }),
@@ -120,6 +121,11 @@ export function observeHistogram(name: string, value: number, labels?: MetricLab
 /** Test/diagnostic accessor for one counter series. */
 export function readCounter(name: string, labels?: MetricLabels): number {
   return counters.get(name)?.get(labelKey(labels)) ?? 0;
+}
+
+/** Test/diagnostic accessor for one gauge series. */
+export function readGauge(name: string, labels?: MetricLabels): number {
+  return gauges.get(name)?.get(labelKey(labels)) ?? 0;
 }
 
 // ── Domain helpers (the only calls instrumentation sites need) ───────────────
@@ -233,6 +239,10 @@ export function setWhatsappDownSeconds(seconds: number): void {
 
 export function getWhatsappSessionUp(): boolean | null {
   return whatsappSessionUp;
+}
+
+export function setCatalogApproved(approved: boolean): void {
+  setGauge(METRIC.catalogApproved, approved ? 1 : 0);
 }
 
 // ── Exposition ───────────────────────────────────────────────────────────────

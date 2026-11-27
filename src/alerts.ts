@@ -55,7 +55,8 @@ export type OwnerAlertKind =
   | 'unlogged_payment'
   | 'payment_claim'
   | 'refund_request'
-  | 'whatsapp_outage';
+  | 'whatsapp_outage'
+  | 'catalog_mismatch';
 
 interface OwnerAlertRow {
   id: number;

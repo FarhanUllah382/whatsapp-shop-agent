@@ -29,6 +29,7 @@ import {
   readCounter,
   readModelPrices,
   renderPrometheus,
+  setCatalogApproved,
   setWhatsappSessionUp,
 } from '../src/obs/metrics';
 import { pruneTraces, readRecentTraces, readTraceRetentionDays, readTraceWithEvents } from '../src/obs/trace';
@@ -146,6 +147,7 @@ test('metrics auth fails closed: no key configured, short key, missing or wrong 
 test('metrics output is valid Prometheus text format with histograms and bounded labels', () => {
   incCounter(METRIC.guardBlocks, { check: 'Some Weird Check +923001234567 text!' });
   setWhatsappSessionUp(false);
+  setCatalogApproved(false);
   const text = renderPrometheus();
   const sample = /^[a-zA-Z_:][a-zA-Z0-9_:]*(\{[a-zA-Z_][a-zA-Z0-9_]*="[a-z0-9_.+Inf]*"(,[a-zA-Z_][a-zA-Z0-9_]*="[a-z0-9_.+Inf]*")*\})? -?[0-9.e+-]+$/;
   for (const line of text.trim().split('\n')) {
@@ -155,6 +157,7 @@ test('metrics output is valid Prometheus text format with histograms and bounded
   assert.match(text, /^# TYPE wa_turn_duration_seconds histogram$/m);
   assert.match(text, /^# TYPE wa_turns_total counter$/m);
   assert.match(text, /^wa_whatsapp_session_up 0$/m);
+  assert.match(text, /^wa_catalog_approved 0$/m);
   // Free text in a label is clamped to a short safe token; digits survive but no
   // '+', spaces or case — and real call sites only pass fixed ids.
   assert.doesNotMatch(text, /\+923001234567|Weird Check/);

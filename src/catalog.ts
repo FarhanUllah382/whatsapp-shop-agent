@@ -110,6 +110,12 @@ export function loadCatalogSections(): CatalogSection[] {
   return parseCatalog(text);
 }
 
+/** Checks the real catalog.md on disk against the configured approval hash. */
+export function checkCatalogApproval(): CatalogApprovalState {
+  const text = fs.readFileSync(CATALOG_PATH, 'utf-8');
+  return verifyCatalogApproval(text);
+}
+
 export function loadApprovedCatalogSections():
   | { ok: true; sections: CatalogSection[]; fingerprint: string }
   | { ok: false; reason: 'missing' | 'invalid' | 'mismatch' } {

@@ -67,6 +67,7 @@ import {
   readWhatsappDownDeferSeconds,
   type InboundJob,
 } from './inbound-jobs';
+import { checkCatalogApprovalAtStartup } from './startup-checks';
 import { verifyWahaWebhook } from './webhook-auth';
 
 const app = express();
@@ -91,6 +92,18 @@ const sendOwnerAlert = configuredOwnerPhone
   ? (body: string) => channel.sendText(configuredOwnerPhone, body)
   : undefined;
 const whatsappDownDeferMs = readWhatsappDownDeferSeconds() * 1_000;
+
+// FIX0 (live test, 27 Nov 2026): catalog.md was edited without updating
+// APPROVED_CATALOG_SHA256, so every search_catalog call failed closed all
+// evening and nobody was told. Make that loud at every startup.
+void checkCatalogApprovalAtStartup({
+  ownerPhone: configuredOwnerPhone,
+  send: makePacedOwnerAlertSend(sendOwnerAlert),
+}).catch((error) => {
+  log.error('catalog approval startup check failed', {
+    error: error instanceof Error ? error.message : String(error),
+  });
+});
 
 // FIX6: pause AI work while the WhatsApp session is not WORKING. The adapter
 // caches the status for 10 s; a failing status call counts as down.
