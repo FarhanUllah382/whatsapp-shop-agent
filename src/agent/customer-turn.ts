@@ -3,6 +3,7 @@
 // Split out of agent.ts.
 
 import { deliverOwnerAlert, type OwnerAlertKind } from '../alerts';
+import { emptyProductFactGrounding, type ProductFactGrounding } from '../business-grounding';
 import { createSendHandoffStatusTool, type HandoffFacts } from '../handoff-claims';
 import { callModel, type ModelMessage } from '../llm';
 import { createLogger } from '../obs/logger';
@@ -169,6 +170,11 @@ async function runCustomerTurn(
     : undefined;
   const handoffFacts: HandoffFacts = { recorded: false, alertStatus: 'none' };
   const sensitiveActionFacts: SensitiveActionFacts = {};
+  // FIX4: facts this turn's own search_catalog/check_stock results actually
+  // contain — the only source a reply may draw gender/brand/fabric/size-
+  // recommendation claims from (see checkProductFactReply).
+  const productFactGrounding: ProductFactGrounding = emptyProductFactGrounding();
+  const groundedSizes = productFactGrounding.sizes as Set<string>;
   const rawNotifyOwnerTool = createNotifyOwnerTool(
     deliverConfiguredAlert
       ? ({ customerId, reason, eventKey }) =>
@@ -281,6 +287,7 @@ async function runCustomerTurn(
     ),
     makeSendMessageTool(sendToCustomer, turnKey, {
       sensitiveActionFacts,
+      productFactGrounding,
       permanentIdempotency: Boolean(inboundEventKey),
     }),
   ];
@@ -386,14 +393,31 @@ async function runCustomerTurn(
       if (call.name === 'check_stock') {
         const stockOutput = output as {
           ok?: boolean;
-          products?: Array<{ product_id?: unknown }>;
+          products?: Array<{ product_id?: unknown; size?: unknown }>;
+          available_variants?: Array<{ size?: unknown }>;
         };
         if (stockOutput.ok && Array.isArray(stockOutput.products)) {
           for (const product of stockOutput.products) {
             if (Number.isInteger(product.product_id)) {
               authorizedMediaProductIds.add(product.product_id as number);
             }
+            if (typeof product.size === 'string') groundedSizes.add(product.size.toLowerCase());
           }
+        }
+        // FIX4: a real size/colour-mismatch result (Fix 3) still names the
+        // product's actual variants — those sizes are just as grounded.
+        if (Array.isArray(stockOutput.available_variants)) {
+          for (const variant of stockOutput.available_variants) {
+            if (typeof variant.size === 'string') groundedSizes.add(variant.size.toLowerCase());
+          }
+        }
+      }
+      if (call.name === 'search_catalog') {
+        const catalogOutput = output as { found?: boolean; title?: unknown; content?: unknown };
+        if (catalogOutput.found) {
+          productFactGrounding.catalogText +=
+            ` ${typeof catalogOutput.title === 'string' ? catalogOutput.title : ''}` +
+            ` ${typeof catalogOutput.content === 'string' ? catalogOutput.content : ''}`;
         }
       }
       captureSensitiveActionFacts(call.name, call.input, output, sensitiveActionFacts);

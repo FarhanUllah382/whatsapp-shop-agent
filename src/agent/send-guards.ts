@@ -14,7 +14,12 @@ import { decideSharedPacing } from '../guardrails/pacing/configured';
 import { SPINNING_DEFAULTS } from '../guardrails/spinning/defaults';
 import { decideSpinning, hashNormalized, normalizeCopy, type RecentCopy } from '../guardrails/spinning/engine';
 import { checkInventoryDisclosureReply } from '../inventory-visibility';
-import { checkSupportUpsellReply } from '../business-grounding';
+import {
+  checkProductFactReply,
+  checkSupportUpsellReply,
+  emptyProductFactGrounding,
+  type ProductFactGrounding,
+} from '../business-grounding';
 import { createLogger } from '../obs/logger';
 import { isHoldingOnlyMessage, normalizeOutgoingBody } from '../outbound-format';
 import { traceGuardBlock } from '../obs/trace';
@@ -55,6 +60,7 @@ export type SendGuardCheck =
   | 'inventory_disclosure'
   | 'refund_completion_claim'
   | 'sensitive_action_wording'
+  | 'product_fact'
   | 'support_upsell'
   | 'checkout_collection'
   | 'reply_script'
@@ -137,6 +143,7 @@ export function makeSendMessageTool(
     authorizedHandoffBody?: string;
     authorizedOrderSummaryBody?: string;
     sensitiveActionFacts?: Readonly<SensitiveActionFacts>;
+    productFactGrounding?: Readonly<ProductFactGrounding>;
   } = {},
 ): ToolDef {
   return {
@@ -194,6 +201,12 @@ export function makeSendMessageTool(
 
       const sensitiveActionCheck = checkSensitiveActionReply(body, options.sensitiveActionFacts);
       if (!sensitiveActionCheck.ok) return guardBlocked('sensitive_action_wording', sensitiveActionCheck, body);
+
+      // FIX4: gender suitability, brand, fabric, and size-recommendation
+      // claims never come from the model's own training knowledge — only
+      // from this turn's own search_catalog/check_stock result.
+      const productFactCheck = checkProductFactReply(body, options.productFactGrounding ?? emptyProductFactGrounding());
+      if (!productFactCheck.ok) return guardBlocked('product_fact', productFactCheck, body);
 
       const supportUpsell = checkSupportUpsellReply(ctx.inboundText, body);
       if (!supportUpsell.ok) return guardBlocked('support_upsell', supportUpsell, body);

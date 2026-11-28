@@ -249,6 +249,13 @@ export const allTestTargets: readonly TestTarget[] = [
     ],
     includeInSecurityRegression: true,
   },
+  {
+    file: 'tests/product-facts.test.ts',
+    securityAreas: [
+      'no invented gender/brand/fabric/size-recommendation product facts',
+    ],
+    includeInSecurityRegression: true,
+  },
 ];
 
 export const securityTestTargets = allTestTargets.filter(
