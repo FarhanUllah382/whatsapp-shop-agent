@@ -6,9 +6,33 @@ import { findBestMatch, loadApprovedCatalogSections } from '../catalog';
 import { customerSafeProductRecord, normalizeRequiredFeatures } from '../business-grounding';
 import { db } from '../db';
 import { normalizeSize } from '../inventory';
-import { publicInventoryFields } from '../inventory-visibility';
+import { publicInventoryFields, publicStockStatus } from '../inventory-visibility';
 import { minorToRupees } from '../money';
 import type { ToolDef } from '../types';
+
+// FIX3 (live 2026-11-27): Roman Urdu/Urdu footwear and clothing words that
+// never appear in any English product name/alias on their own. Search-time
+// synonym expansion only — this never touches the owner-authored
+// aliases_json column on any product row.
+const NAME_SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
+  joota: ['shoes', 'sandals'],
+  jootay: ['shoes', 'sandals'],
+  jutti: ['shoes', 'sandals'],
+  chappal: ['shoes', 'sandals'],
+  pant: ['jeans'],
+  pants: ['jeans'],
+  kameez: ['shirt'],
+};
+
+/** The word, its naive singular, and any configured synonyms of either. */
+function nameSearchTerms(word: string): string[] {
+  const singular = word.replace(/s$/, '');
+  const terms = new Set<string>([word, singular]);
+  for (const base of [word, singular]) {
+    for (const synonym of NAME_SEARCH_SYNONYMS[base] ?? []) terms.add(synonym);
+  }
+  return [...terms];
+}
 
 export const checkStock: ToolDef = {
   name: 'check_stock',
@@ -80,52 +104,68 @@ export const checkStock: ToolDef = {
     }
 
     const escapeLike = (value: string) => value.toLowerCase().replace(/[\\%_]/g, '\\$&');
-    const filters: string[] = ['active = 1'];
-    const params: unknown[] = [];
+    // Base filters: name/category only — this is "does the product exist at
+    // all", independent of the size/color/budget the customer also asked
+    // for. FIX3: each word of a multi-word name is matched independently
+    // against name, category, and aliases (any word's match counts), so
+    // "chino pants" finds "Chino Trouser" and Roman Urdu/Urdu words like
+    // "joota" resolve through NAME_SEARCH_SYNONYMS to "shoes"/"sandals".
+    const baseFilters: string[] = ['active = 1'];
+    const baseParams: unknown[] = [];
     if (typeof name === 'string' && name.trim()) {
-      const rawName = name.trim().toLowerCase();
-      const singularName = rawName.replace(/s$/, '');
-      const namePatterns = [...new Set([rawName, singularName])].map((value) => `%${escapeLike(value)}%`);
-      filters.push(`(${namePatterns.map(() => `(
+      const words = name.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const terms = new Set<string>();
+      for (const word of words) for (const term of nameSearchTerms(word)) terms.add(term);
+      const patterns = [...terms].map((term) => `%${escapeLike(term)}%`);
+      baseFilters.push(`(${patterns.map(() => `(
         lower(name) like ? escape '\\'
+        or lower(category) like ? escape '\\'
         or exists (
           select 1 from json_each(products.aliases_json)
           where lower(cast(json_each.value as text)) like ? escape '\\'
         )
       )`).join(' or ')})`);
-      for (const pattern of namePatterns) params.push(pattern, pattern);
+      for (const pattern of patterns) baseParams.push(pattern, pattern, pattern);
     }
     if (typeof category === 'string' && category.trim()) {
       const rawCategory = category.trim().toLowerCase();
       const singularCategory = rawCategory.replace(/s$/, '');
-      filters.push('lower(category) in (?, ?)');
-      params.push(rawCategory, singularCategory);
+      baseFilters.push('lower(category) in (?, ?)');
+      baseParams.push(rawCategory, singularCategory);
     }
-    let sql = `select id, sku, name, category, size, color, price_minor, stock
+    const baseSql = `select id, sku, name, category, size, color, price_minor, stock
       from products
-      where ${filters.join(' and ')}`;
+      where ${baseFilters.join(' and ')}`;
+
+    const filters = [...baseFilters];
+    const params = [...baseParams];
     if (size) {
-      sql += ' and lower(size) = ?';
+      filters.push('lower(size) = ?');
       params.push(normalizeSize(size));
     }
     if (color) {
-      sql += ' and lower(color) = ?';
+      filters.push('lower(color) = ?');
       params.push(color.trim().toLowerCase());
     }
     if (maxPriceMinor !== undefined) {
-      sql += ' and price_minor <= ?';
+      filters.push('price_minor <= ?');
       params.push(maxPriceMinor);
     }
-    sql += ' order by price_minor, name, id limit 20';
-    const rows = db.prepare(sql).all(...params) as Array<
-      Record<string, unknown> & {
-        name: string;
-        sku: string | null;
-        category: string | null;
-        price_minor: number;
-        stock: number;
-      }
-    >;
+    const sql = `select id, sku, name, category, size, color, price_minor, stock
+      from products
+      where ${filters.join(' and ')}
+      order by price_minor, name, id limit 20`;
+    type ProductRow = {
+      id: number;
+      sku: string | null;
+      name: string;
+      category: string | null;
+      size: string | null;
+      color: string | null;
+      price_minor: number;
+      stock: number;
+    };
+    const rows = db.prepare(sql).all(...params) as ProductRow[];
     for (const row of rows) {
       const safe = customerSafeProductRecord(row);
       if (!safe.ok) {
@@ -136,28 +176,66 @@ export const checkStock: ToolDef = {
         };
       }
     }
-    return rows.length > 0
-      ? {
-          ok: true,
-          found: true,
-          scope: 'current_active_catalog',
-          products: rows.map(({ price_minor, stock, id, name, category, size, color }) => ({
-            product_id: id,
-            name,
-            category,
-            size,
-            color,
-            price: minorToRupees(price_minor, 'product price'),
-            ...publicInventoryFields(stock, requested_qty),
-          })),
+    if (rows.length > 0) {
+      return {
+        ok: true,
+        found: true,
+        scope: 'current_active_catalog',
+        products: rows.map(({ price_minor, stock, id, name, category, size, color }) => ({
+          product_id: id,
+          name,
+          category,
+          size,
+          color,
+          price: minorToRupees(price_minor, 'product price'),
+          ...publicInventoryFields(stock, requested_qty),
+        })),
+      };
+    }
+
+    // FIX3: the full query (including size/color) found nothing, but if the
+    // product itself exists under a looser name/category-only match, this is
+    // a size/colour mismatch, not an absent product — report the real
+    // variants instead of letting the AI conclude "Ahmed doesn't sell this".
+    if (size || color) {
+      const existing = db.prepare(`${baseSql} order by price_minor, name, id limit 20`).all(...baseParams) as ProductRow[];
+      if (existing.length > 0) {
+        for (const row of existing) {
+          const safe = customerSafeProductRecord(row);
+          if (!safe.ok) {
+            return {
+              ok: false,
+              configuration_error: true,
+              error: 'A matching product is not approved for customer display. Ask the owner to correct the catalog record.',
+            };
+          }
         }
-      : {
+        return {
           ok: true,
           found: false,
+          product_exists: true,
           scope: 'current_active_catalog',
-          message: 'No matching product was found in the current active catalog for these filters.',
-          instruction: 'Do not claim Ahmed never sells this item; report only that it was not found in the current catalog.',
+          available_variants: existing.map(({ price_minor, stock, size: variantSize, color: variantColor }) => ({
+            size: variantSize,
+            color: variantColor,
+            price: minorToRupees(price_minor, 'product price'),
+            availability: publicStockStatus(stock),
+          })),
+          instruction:
+            'The requested size/colour is not available, but this product exists in other variants. Say this ' +
+            'size is not available and offer the real sizes/colours listed in available_variants; do not claim ' +
+            'Ahmed never sells this item.',
         };
+      }
+    }
+
+    return {
+      ok: true,
+      found: false,
+      scope: 'current_active_catalog',
+      message: 'No matching product was found in the current active catalog for these filters.',
+      instruction: 'Do not claim Ahmed never sells this item; report only that it was not found in the current catalog.',
+    };
   },
 };
 

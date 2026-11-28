@@ -241,6 +241,14 @@ export const allTestTargets: readonly TestTarget[] = [
     ],
     includeInSecurityRegression: true,
   },
+  {
+    file: 'tests/check-stock-search.test.ts',
+    securityAreas: [
+      'product search recall (multi-word phrases, Roman Urdu/Urdu aliases)',
+      'honest reporting of a real size/colour mismatch vs a genuinely unknown item',
+    ],
+    includeInSecurityRegression: true,
+  },
 ];
 
 export const securityTestTargets = allTestTargets.filter(
