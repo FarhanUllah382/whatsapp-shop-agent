@@ -256,6 +256,13 @@ export const allTestTargets: readonly TestTarget[] = [
     ],
     includeInSecurityRegression: true,
   },
+  {
+    file: 'tests/order-error-wording.test.ts',
+    securityAreas: [
+      'order tool failures are never reported as an invented stock/availability reason',
+    ],
+    includeInSecurityRegression: true,
+  },
 ];
 
 export const securityTestTargets = allTestTargets.filter(

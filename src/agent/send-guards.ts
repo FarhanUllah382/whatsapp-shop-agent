@@ -23,7 +23,7 @@ import {
 import { createLogger } from '../obs/logger';
 import { isHoldingOnlyMessage, normalizeOutgoingBody } from '../outbound-format';
 import { traceGuardBlock } from '../obs/trace';
-import { checkDeterministicOrderSummaryReply } from '../order-summary';
+import { checkDeterministicOrderSummaryReply, checkOrderErrorStockClaimReply } from '../order-summary';
 import {
   beginOutboundAttempt,
   inspectOutboundAttempt,
@@ -61,6 +61,7 @@ export type SendGuardCheck =
   | 'refund_completion_claim'
   | 'sensitive_action_wording'
   | 'product_fact'
+  | 'order_error_stock_claim'
   | 'support_upsell'
   | 'checkout_collection'
   | 'reply_script'
@@ -144,6 +145,7 @@ export function makeSendMessageTool(
     authorizedOrderSummaryBody?: string;
     sensitiveActionFacts?: Readonly<SensitiveActionFacts>;
     productFactGrounding?: Readonly<ProductFactGrounding>;
+    orderToolErrorsThisTurn?: readonly string[];
   } = {},
 ): ToolDef {
   return {
@@ -207,6 +209,12 @@ export function makeSendMessageTool(
       // from this turn's own search_catalog/check_stock result.
       const productFactCheck = checkProductFactReply(body, options.productFactGrounding ?? emptyProductFactGrounding());
       if (!productFactCheck.ok) return guardBlocked('product_fact', productFactCheck, body);
+
+      // FIX5: an order tool (prepare_order/confirm_order) that failed for a
+      // reason unrelated to stock must never be reported to the customer as
+      // a stock/availability problem.
+      const orderErrorStockClaim = checkOrderErrorStockClaimReply(body, options.orderToolErrorsThisTurn ?? []);
+      if (!orderErrorStockClaim.ok) return guardBlocked('order_error_stock_claim', orderErrorStockClaim, body);
 
       const supportUpsell = checkSupportUpsellReply(ctx.inboundText, body);
       if (!supportUpsell.ok) return guardBlocked('support_upsell', supportUpsell, body);

@@ -1,6 +1,54 @@
 import { multiplyMinor } from './money';
 import { paymentMethodLabel, type PaymentMethod } from './payment-instructions';
 
+// FIX5 (live 2026-11-27): message 1965 ("2 Basic T-Shirt medium black
+// chahiye...") — the turn wrongly called search_catalog (configuration_error
+// that night) and handed off instead of using check_stock/prepare_order.
+// Later, "confirm order" got no prepared draft (prepare_order never ran) —
+// confirm_order correctly said so — but the AI told the customer "woh items
+// stock mein nahi thien" (stock was 25). The AI invented a stock reason
+// unrelated to the tool's own error. These fixed texts are the only safe
+// generic reply when an order tool fails for a reason that is NOT a real
+// stock shortage.
+// Deliberately avoids the words "order" and "booked/confirmed" together:
+// checkOrderConfirmationReply (send-guards.ts) vetoes that combination
+// regardless of negation (a known conservative limitation, not weakened
+// here — this text is worded to never need that exemption).
+export const ORDER_TECHNICAL_ERROR_MESSAGE =
+  'There was a technical problem just now — nothing has been booked. Please try again.';
+export const ORDER_TECHNICAL_ERROR_MESSAGE_ROMAN_URDU =
+  'Abhi technical masla aa gaya — kuch bhi book nahi hua. Meherbani karke dobara koshish karein.';
+
+// The real wording checkDraftStock (tools/order-validation.ts) returns on an
+// actual shortage — the ONLY case where a stock-denial reply is grounded.
+const REAL_STOCK_SHORTAGE_ERROR = /cannot currently be fulfilled|no longer available/i;
+
+const STOCK_DENIAL_CLAIM =
+  /\bout\s*of\s*stock\b|\bnot\s+in\s+stock\b|\bno\s+stock\b|\bstock\s*(?:mein|me)?\s*(?:nahi|khatam)\b|\bavailable\s+nahi\b|\bnahi\s+available\b/i;
+
+/**
+ * Blocks a reply that blames an order tool's failure on stock/availability
+ * unless an order tool (prepare_order/confirm_order) actually reported a real
+ * shortage this turn. Only engages when an order tool failed this turn at
+ * all — ordinary check_stock-grounded availability chat is untouched.
+ */
+export function checkOrderErrorStockClaimReply(
+  body: string,
+  orderToolErrorsThisTurn: readonly string[],
+): { ok: true } | { ok: false; error: string } {
+  if (orderToolErrorsThisTurn.length === 0) return { ok: true };
+  if (!STOCK_DENIAL_CLAIM.test(body)) return { ok: true };
+  const realShortage = orderToolErrorsThisTurn.some((error) => REAL_STOCK_SHORTAGE_ERROR.test(error));
+  if (realShortage) return { ok: true };
+  return {
+    ok: false,
+    error:
+      "An order tool failed this turn for a reason unrelated to stock — do not claim the items are out of " +
+      `stock or unavailable. Use the fixed text: "${ORDER_TECHNICAL_ERROR_MESSAGE}" (or its Roman Urdu ` +
+      'equivalent), or relay the tool\'s own error faithfully.',
+  };
+}
+
 export interface DeterministicOrderSummaryItem {
   name: string;
   size: string | null;

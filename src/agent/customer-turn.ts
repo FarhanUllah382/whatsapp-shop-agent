@@ -175,6 +175,10 @@ async function runCustomerTurn(
   // recommendation claims from (see checkProductFactReply).
   const productFactGrounding: ProductFactGrounding = emptyProductFactGrounding();
   const groundedSizes = productFactGrounding.sizes as Set<string>;
+  // FIX5: the exact .error text of every prepare_order/confirm_order ok:false
+  // result this turn — the only grounds a reply may blame the order's
+  // failure on stock/availability (see checkOrderErrorStockClaimReply).
+  const orderToolErrorsThisTurn: string[] = [];
   const rawNotifyOwnerTool = createNotifyOwnerTool(
     deliverConfiguredAlert
       ? ({ customerId, reason, eventKey }) =>
@@ -288,6 +292,7 @@ async function runCustomerTurn(
     makeSendMessageTool(sendToCustomer, turnKey, {
       sensitiveActionFacts,
       productFactGrounding,
+      orderToolErrorsThisTurn,
       permanentIdempotency: Boolean(inboundEventKey),
     }),
   ];
@@ -358,6 +363,12 @@ async function runCustomerTurn(
       const output = tool
         ? await traceToolCall(call.name, () => tool.execute(call.input, toolContext))
         : { error: `unknown tool ${call.name}` };
+      if (call.name === 'prepare_order' || call.name === 'confirm_order') {
+        const orderOutput = output as { ok?: boolean; error?: string };
+        if (orderOutput.ok === false && typeof orderOutput.error === 'string') {
+          orderToolErrorsThisTurn.push(orderOutput.error);
+        }
+      }
       if (call.name === 'prepare_order') {
         const prepared = output as {
           ok?: boolean;
